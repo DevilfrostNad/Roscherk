@@ -1,4 +1,7 @@
 <p align="center">
+  <strong>Русский</strong> · <a href="README.en.md">English</a>
+</p>
+<p align="center">
   <img src="studio/build/icon.png" width="84" height="84" alt="">
 </p>
 <h1 align="center">Росчерк</h1>
@@ -7,10 +10,16 @@
   Windows x64 · macOS на Apple Silicon и Intel · Работа без интернета
 </p>
 <p align="center">
-  <a href="#запуск">Быстрый старт</a> ·
+  <strong><a href="https://github.com/DevilfrostNad/Roscherk/releases/download/v1.0.0/Roscherk-Setup-x64.exe">Скачать для Windows x64 (.exe)</a></strong>
+  &nbsp; · &nbsp;
+  <strong><a href="https://github.com/DevilfrostNad/Roscherk/releases/download/v1.0.0/Roscherk-macOS.dmg">Скачать для macOS (.dmg)</a></strong>
+</p>
+<p align="center">
+  <a href="https://github.com/DevilfrostNad/Roscherk/releases/tag/v1.0.0">Версия 1.0.0</a> ·
+  <a href="#установка">Установка</a> ·
   <a href="docs/guide.md">Инструкция</a> ·
   <a href="docs/example.pdf">Пример PDF</a> ·
-  <a href="studio/README.md">Разработчикам</a>
+  <a href="https://github.com/DevilfrostNad/Roscherk/releases/download/v1.0.0/SHA256SUMS.txt">Контрольные суммы SHA-256</a>
 </p>
 
 ![Окно «Росчерка» с двенадцатью вариантами подписи и настройками чернил](docs/images/create.png)
@@ -19,18 +28,14 @@
 
 Для работы не нужны учётная запись и установленный Microsoft Office. Приложение обрабатывает файлы на компьютере.
 
-## Запуск
+## Установка
 
-В репозитории лежат исходники. Для первого запуска понадобятся Git, Node.js 24 или 26, npm и доступ к интернету для загрузки зависимостей.
+| Платформа | Как установить |
+| --- | --- |
+| [Windows x64](https://github.com/DevilfrostNad/Roscherk/releases/download/v1.0.0/Roscherk-Setup-x64.exe) | Запустите `Roscherk-Setup-x64.exe`, выберите папку и завершите установку. Откройте «Росчерк» в меню «Пуск». |
+| [macOS 13 и новее](https://github.com/DevilfrostNad/Roscherk/releases/download/v1.0.0/Roscherk-macOS.dmg) | Откройте `Roscherk-macOS.dmg`, перетащите «Росчерк» в «Программы» и извлеките образ. Установщик подходит для Apple Silicon и Intel. |
 
-```sh
-git clone https://github.com/DevilfrostNad/Roscherk.git
-cd Roscherk/studio
-npm ci --ignore-scripts
-npm start
-```
-
-Если вы скачали ZIP с исходниками, распакуйте архив, откройте терминал в папке `studio` и выполните последние две команды.
+Установщик Windows выпущен без сертификата издателя. Приложение для macOS подписано локально и не проходило нотариальное заверение Apple. Система может показать предупреждение или заблокировать первый запуск.
 
 ## Попробуйте на примере
 
@@ -72,16 +77,29 @@ npm start
 
 Библиотеку подписей и шаблонов можно зашифровать паролем. По умолчанию пароль не задан. Экспортированные документы и PNG хранятся отдельно, защита библиотеки на них не распространяется.
 
+## Запуск из исходников
+
+Для запуска из исходников понадобятся Git, Node.js 24 или 26, npm и доступ к интернету для загрузки зависимостей.
+
+```sh
+git clone https://github.com/DevilfrostNad/Roscherk.git
+cd Roscherk/studio
+npm ci --ignore-scripts
+npm start
+```
+
+Если вы скачали ZIP с исходниками, распакуйте архив, откройте терминал в папке `studio` и выполните последние две команды.
+
 ## Сборка и тестирование
 
 После установки зависимостей выполните нужную команду из каталога `studio`.
 
 | Команда | Результат |
 | --- | --- |
-| `npm test` | Проверка редактора и экспорта на [тестовых документах](fixtures) в графическом сеансе |
+| `npm test` | Проверка редактора и экспорта на [тестовых документах](fixtures/) в графическом сеансе |
 | `npm run package:win` | Установщик для Windows x64 в `release/Roscherk-Setup-x64.exe` |
 | `npm run package:mac` | Универсальный образ для macOS в `release/Roscherk-macOS.dmg` |
 
-Для сборки образа macOS нужен Mac с Command Line Tools. Установщик Windows собирается без сертификата издателя. Приложение для macOS подписывается локально и не проходит нотариальное заверение Apple.
+Для сборки образа macOS нужен Mac с Command Line Tools.
 
 [Устройство проекта и дополнительные тесты](studio/README.md) · [Лицензии сторонних компонентов](THIRD_PARTY_NOTICES.txt)
