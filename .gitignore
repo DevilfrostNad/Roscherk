@@ -1,0 +1,31 @@
+# Dependencies and generated packages
+node_modules/
+/studio/dist/
+/studio/engine/
+/studio/release/
+*.log
+*.dmg
+*.exe
+
+# Local profiles, private files and test output
+biblioteka.json*
+/exports/
+/test-*/
+/extra-*/
+/pwtesting-*/
+/qa/
+/sampletest/
+/*.png
+.env
+.env.*
+!.env.example
+*.p12
+*.pfx
+*.pem
+*.key
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

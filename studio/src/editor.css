@@ -1,0 +1,329 @@
+.editor {
+  height: calc(100vh - var(--bar));
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+}
+.filebar {
+  padding: 10px 24px;
+  gap: 6px;
+  border-bottom: 1px solid var(--line);
+  height: 65px;
+}
+.filebar > svg {
+  color: var(--blue);
+}
+.filebar select {
+  max-width: 36vw;
+  font-weight: 745;
+  font-size: 15px;
+  text-overflow: ellipsis;
+}
+.workspace {
+  display: grid;
+  grid-template-columns: clamp(230px, 19vw, 286px) minmax(0, 1fr) clamp(238px, 20vw, 298px);
+  min-height: 0;
+  flex: 1;
+}
+.workspace aside {
+  padding: 18px 19px;
+  overflow: auto;
+  min-width: 0;
+}
+.workspace aside .row .btn.icon {
+  margin-right: -6px;
+}
+.workspace h3 {
+  font-size: 16px;
+}
+.workspace .btn {
+  font-size: 13px;
+  font-weight: 660;
+  padding: 0 10px;
+}
+.workspace .btn svg {
+  width: 18px;
+}
+.workspace .btn.icon {
+  width: 36px;
+  padding: 0;
+}
+.workspace .btn.blue,
+.workspace .btn.outline,
+.workspace .btn.soft {
+  margin-top: 8px;
+}
+.workspace p {
+  font-size: 12px;
+}
+.left {
+  border-right: 1px solid var(--line);
+}
+.left > p {
+  text-align: center;
+  margin-top: 8px;
+}
+.left > h3 {
+  margin-bottom: 8px;
+}
+.left > .btn:not(.full) {
+  justify-content: start;
+  padding-left: 4px;
+  width: 100%;
+}
+.right {
+  border-left: 1px solid var(--line);
+}
+.props {
+  display: grid;
+  gap: 13px;
+}
+hr {
+  margin: 19px 0;
+  border: none;
+  border-top: 1px solid var(--line);
+}
+.sigList {
+  max-height: 34vh;
+  overflow: auto;
+  padding: 2px;
+  display: grid;
+  gap: 9px;
+  margin: 6px -2px 4px;
+}
+.sigPick {
+  padding: 10px 12px;
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  cursor: grab;
+  min-width: 0;
+}
+.sigPick:active {
+  cursor: grabbing;
+}
+.sigPick.selected {
+  background: #f8faff;
+  border-color: var(--blue);
+  box-shadow: 0 0 0 0.4px var(--blue);
+}
+.sigPick img {
+  width: 100%;
+  height: 68px;
+}
+.sigPick span {
+  font-size: 12px;
+  color: #516384;
+  max-width: 100%;
+}
+.sigPick svg {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  width: 16px;
+  height: 16px;
+  color: white;
+  background: var(--blue);
+  padding: 3px;
+  border-radius: 50%;
+  stroke-width: 3;
+}
+.truncate {
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.view {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex-direction: column;
+  background: #e9edf4;
+}
+.paperFrame {
+  display: flex;
+  align-items: safe center;
+  justify-content: safe center;
+  flex: 1;
+  overflow: auto;
+  padding: 22px 26px;
+  min-height: 0;
+}
+.paper {
+  position: relative;
+  flex-shrink: 0;
+  background: white;
+  box-shadow:
+    0 2px 4px #2030470b,
+    0 6px 15px #1727420d;
+}
+.paper > canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.mark {
+  position: absolute;
+  cursor: move;
+  touch-action: none;
+  transform-origin: center;
+}
+.mark img {
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.mark:hover {
+  outline: 1px dashed #87a7fe;
+}
+.mark.picked {
+  outline: 1.5px solid var(--blue);
+  background: #2855df07;
+  z-index: 2;
+}
+.mark.picked:after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: -19px;
+  height: 18px;
+  border-left: 1px solid var(--blue);
+  z-index: -1;
+}
+.resize,
+.rotate {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  background: white;
+  border: 1.6px solid var(--blue);
+  color: var(--blue);
+  box-shadow: 0 1px 5px #14347310;
+}
+.resize:before,
+.rotate:before {
+  content: '';
+  position: absolute;
+  inset: -6px;
+}
+.resize {
+  width: 12px;
+  height: 12px;
+  right: -6px;
+  bottom: -6px;
+  border-radius: 3px;
+  cursor: nwse-resize;
+}
+.rotate {
+  width: 24px;
+  height: 24px;
+  left: calc(50% - 12px);
+  top: -39px;
+  border-radius: 50%;
+  cursor: grab;
+}
+.rotate svg {
+  width: 13px;
+  height: 13px;
+}
+.pageTools {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 56px;
+  background: #fff;
+  border-top: 1px solid var(--line);
+  gap: 4px;
+  font-size: 13px;
+}
+.pageTools span {
+  color: #69788f;
+  white-space: nowrap;
+}
+.pageTools .sep {
+  margin: 0 9px;
+}
+.pageTools select {
+  padding: 4px;
+  max-width: 104px;
+}
+.pageTools b {
+  min-width: 46px;
+  text-align: center;
+}
+.hint {
+  background: #f4f7fc;
+  display: grid;
+  gap: 10px;
+  padding: 16px;
+  border-radius: 11px;
+}
+.hint svg {
+  color: var(--blue);
+}
+.marks {
+  margin-top: 13px;
+  display: grid;
+  gap: 5px;
+  max-height: 31vh;
+  overflow: auto;
+}
+.marks button {
+  display: flex;
+  align-items: center;
+  border-radius: 9px;
+  min-width: 0;
+  gap: 9px;
+  text-align: left;
+  font-size: 12px;
+  padding: 7px 8px;
+  min-height: 46px;
+}
+.marks button.selected,
+.marks button:hover,
+.sigPick:hover {
+  background: #eff4ff;
+}
+.marks img {
+  width: 46px;
+  height: 31px;
+}
+.marks b {
+  margin-left: auto;
+  color: var(--muted);
+}
+.template b {
+  font-size: 13px;
+}
+.dialog .soft.active {
+  box-shadow: inset 0 0 0 1px var(--blue);
+}
+@media (max-width: 1180px) {
+  .workspace aside {
+    padding: 15px;
+  }
+  .workspace .btn {
+    font-size: 12px;
+  }
+  .workspace .row {
+    gap: 4px;
+  }
+  .filebar {
+    height: 58px;
+  }
+  .pageTools {
+    gap: 1px;
+  }
+}
+.app:has(.editor) .toast {
+  bottom: 74px;
+}
+.marks img,
+.mark img {
+  image-rendering: auto;
+}
