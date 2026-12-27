@@ -7,19 +7,19 @@
 <h1 align="center">Росчерк</h1>
 <p align="center">
   <strong>Графические подписи для PDF, Word, Excel и изображений</strong><br>
-  Windows x64 · macOS на Apple Silicon и Intel · Работа без интернета
+  Windows x64 · macOS на Apple Silicon и Intel · Русский и английский интерфейс
 </p>
 <p align="center">
-  <strong><a href="https://github.com/DevilfrostNad/Roscherk/releases/download/v1.0.0/Roscherk-Setup-x64.exe">Скачать для Windows x64 (.exe)</a></strong>
+  <strong><a href="https://github.com/DevilfrostNad/Roscherk/releases/latest/download/Roscherk-Setup-x64.exe">Скачать для Windows x64 (.exe)</a></strong>
   &nbsp; · &nbsp;
-  <strong><a href="https://github.com/DevilfrostNad/Roscherk/releases/download/v1.0.0/Roscherk-macOS.dmg">Скачать для macOS (.dmg)</a></strong>
+  <strong><a href="https://github.com/DevilfrostNad/Roscherk/releases/latest/download/Roscherk-macOS.dmg">Скачать для macOS (.dmg)</a></strong>
 </p>
 <p align="center">
-  <a href="https://github.com/DevilfrostNad/Roscherk/releases/tag/v1.0.0">Версия 1.0.0</a> ·
+  <a href="https://github.com/DevilfrostNad/Roscherk/releases/tag/v1.1.0">Версия 1.1.0</a> ·
   <a href="#установка">Установка</a> ·
   <a href="docs/guide.md">Инструкция</a> ·
   <a href="docs/example.pdf">Пример PDF</a> ·
-  <a href="https://github.com/DevilfrostNad/Roscherk/releases/download/v1.0.0/SHA256SUMS.txt">Контрольные суммы SHA-256</a>
+  <a href="https://github.com/DevilfrostNad/Roscherk/releases/latest/download/SHA256SUMS.txt">Контрольные суммы SHA-256</a>
 </p>
 
 ![Окно «Росчерка» с двенадцатью вариантами подписи и настройками чернил](docs/images/create.png)
@@ -32,10 +32,20 @@
 
 | Платформа | Как установить |
 | --- | --- |
-| [Windows x64](https://github.com/DevilfrostNad/Roscherk/releases/download/v1.0.0/Roscherk-Setup-x64.exe) | Запустите `Roscherk-Setup-x64.exe`, выберите папку и завершите установку. Откройте «Росчерк» в меню «Пуск». |
-| [macOS 13 и новее](https://github.com/DevilfrostNad/Roscherk/releases/download/v1.0.0/Roscherk-macOS.dmg) | Откройте `Roscherk-macOS.dmg`, перетащите «Росчерк» в «Программы» и извлеките образ. Установщик подходит для Apple Silicon и Intel. |
+| [Windows x64](https://github.com/DevilfrostNad/Roscherk/releases/latest/download/Roscherk-Setup-x64.exe) | Запустите `Roscherk-Setup-x64.exe`, выберите папку и завершите установку. Откройте Roscherk в меню «Пуск». |
+| [macOS 13 и новее](https://github.com/DevilfrostNad/Roscherk/releases/latest/download/Roscherk-macOS.dmg) | Откройте `Roscherk-macOS.dmg`, перетащите Roscherk в «Программы» и извлеките образ. Установщик подходит для Apple Silicon и Intel. |
 
 Установщик Windows выпущен без сертификата издателя. Приложение для macOS подписано локально и не проходило нотариальное заверение Apple. Система может показать предупреждение или заблокировать первый запуск.
+
+## Язык и обновления
+
+На компьютере с русским языком системы приложение открывается на русском, в остальных случаях — на английском. Чтобы сменить язык, нажмите на значок глобуса вверху окна. Выбор сохраняется. В поле имени укажите, где стоит фамилия. Поддерживаются дефисы, апострофы и распространённые латинские буквы с диакритикой.
+
+**Если у вас версия 1.0.0**, один раз установите новую версию вручную. После установки запустите Roscherk. Приложение подхватит прежнюю библиотеку из профиля «Росчерк», если она есть.
+
+Начиная с 1.1.0 приложение проверяет GitHub Releases после запуска и каждые шесть часов. Новая стабильная версия скачивается в фоне. Перед установкой программа сверяет размер файла, контрольную сумму SHA-256 и подпись Ed25519. Сохраните документы и нажмите **«Обновить» → «Установить и перезапустить»**. Если на Mac приложение находится на диске только для чтения, перенесите его из образа в «Программы».
+
+В меню глобуса можно проверить обновления вручную или отключить автоматическую проверку и загрузку. Для работы с документами интернет не нужен.
 
 ## Попробуйте на примере
 
@@ -57,7 +67,7 @@
 
 ## Несколько страниц и файлов
 
-- **Поиск полей.** Команда «Найти поля подписи» ищет слова «Подпись» и «Signature», а также поля подписи в PDF. На скане без текстового слоя укажите место вручную.
+- **Поиск полей.** Команда «Найти поля подписи» ищет подписи полей на нескольких языках, включая «Подпись», «Signature», «Firma» и «Unterschrift», а также поля подписи в PDF. На скане без текстового слоя укажите место вручную.
 - **Повторное размещение.** Добавьте дату и расшифровку, затем сохраните расположение элементов как шаблон. Команда «На все страницы» повторит выбранную отметку, а «На все файлы» перенесёт все отметки на соответствующие страницы остальных документов.
 - **Пакетный экспорт.** Проверьте положение подписей в каждом файле. Сохраните копии в одном ZIP-архиве.
 

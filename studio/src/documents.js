@@ -1,3 +1,4 @@
+import { tr } from '../locale.cjs'
 import { board, imageOf, keep } from './ink'
 import { PDFDocument, degrees } from 'pdf-lib'
 import * as pdfjs from 'pdfjs-dist'
@@ -17,7 +18,9 @@ export const toBlob = (canvas, mime = 'image/png') =>
   new Promise((res, rej) =>
     canvas.toBlob(
       async (b) =>
-        b ? res(new Uint8Array(await b.arrayBuffer())) : rej(Error('Недостаточно памяти для изображения')),
+        b
+          ? res(new Uint8Array(await b.arrayBuffer()))
+          : rej(Error(tr('Недостаточно памяти для изображения'))),
       mime,
       0.975,
     ),
@@ -47,8 +50,8 @@ const loadPdf = (data) =>
 export async function loadDoc(file) {
   const ext = extOf(file.name)
   if (!['pdf', 'docx', 'doc', 'xlsx', 'xls', 'png', 'jpg', 'jpeg'].includes(ext))
-    throw Error('Формат файла не поддерживается')
-  if (file.size > 150 * 1024 * 1024) throw Error('Выберите файл меньше 150 МБ')
+    throw Error(tr('Формат файла не поддерживается'))
+  if (file.size > 150 * 1024 * 1024) throw Error(tr('Выберите файл меньше 150 МБ'))
   let data = new Uint8Array(await file.arrayBuffer()),
     source,
     img,
@@ -57,7 +60,7 @@ export async function loadDoc(file) {
     img = await fileImage(file)
     const { width: w, height: h } = img
     if (w * h > 50000000 || Math.max(w, h) > 24000)
-      throw Error('Выберите изображение до 50 Мп и 24 000 пикселей по стороне')
+      throw Error(tr('Выберите изображение до 50 Мп и 24 000 пикселей по стороне'))
     const tmp = board(w, h)
     tmp.getContext('2d').drawImage(img, 0, 0)
     const doc = await PDFDocument.create()
@@ -77,18 +80,18 @@ export async function loadDoc(file) {
   } catch (e) {
     throw Error(
       e.name === 'PasswordException'
-        ? 'Файл защищён паролем. Откройте копию без пароля.'
-        : 'Не удалось прочитать PDF',
+        ? tr('Файл защищён паролем. Откройте копию без пароля.')
+        : tr('Не удалось прочитать PDF'),
     )
   }
   if (sheets) {
     if (pdf.numPages !== sheets.length)
-      throw Error('Не удалось сопоставить страницы с листами. Откройте печатную версию PDF.')
+      throw Error(tr('Не удалось сопоставить страницы с листами. Откройте печатную версию PDF.'))
     if (sheets.some((s) => s.hidden)) {
       const clean = await PDFDocument.load(data)
       for (let n = sheets.length - 1; n >= 0; n--) if (sheets[n].hidden) clean.removePage(n)
       sheets = sheets.filter((s) => !s.hidden)
-      if (!sheets.length) throw Error('Нет видимых листов')
+      if (!sheets.length) throw Error(tr('Нет видимых листов'))
       data = await clean.save()
       await pdf.loadingTask.destroy()
       pdf = await loadPdf(data)
@@ -106,8 +109,7 @@ export async function loadDoc(file) {
   const signed =
     Object.values(fields || {})
       .flat()
-      .some((f) => f.type === 'signature') ||
-    /\/ByteRange\s*\[/.test(new TextDecoder('latin1').decode(data))
+      .some((f) => f.type === 'signature') || /\/ByteRange\s*\[/.test(new TextDecoder('latin1').decode(data))
   return {
     id: uid(),
     ext,
@@ -183,15 +185,13 @@ export async function renderCopy(doc, fmt) {
       const key = m.angle + ' ' + m.opacity + ' ' + m.url
       if (!seen.has(key)) seen.set(key, await pdf.embedPng(a.bytes))
       const [x, y] = v.convertToPdfPoint(a.left, a.top + a.height)
-      pdf
-        .getPage(a.page)
-        .drawImage(seen.get(key), {
-          x,
-          y,
-          width: a.width / v.userUnit,
-          height: a.height / v.userUnit,
-          rotate: degrees(v.rotation),
-        })
+      pdf.getPage(a.page).drawImage(seen.get(key), {
+        x,
+        y,
+        width: a.width / v.userUnit,
+        height: a.height / v.userUnit,
+        rotate: degrees(v.rotation),
+      })
     }
     return pdf.save({ updateFieldAppearances: false })
   }
@@ -222,7 +222,7 @@ export async function renderCopy(doc, fmt) {
 export async function exportMany(docs, fmt) {
   const pack = docs.length > 1 ? new JSZip() : null
   for (const doc of docs) {
-    const name = baseName(doc.name) + ' — с подписью.' + fmt
+    const name = baseName(doc.name) + tr(' — с подписью.') + fmt
     const data = await renderCopy(doc, fmt)
     if (!pack) return save(name, data)
     let key = name,
@@ -230,7 +230,7 @@ export async function exportMany(docs, fmt) {
     while (pack.file(key)) key = n++ + ' ' + name
     pack.file(key, data)
   }
-  return save('Документы с подписями.zip', await pack.generateAsync({ type: 'uint8array' }))
+  return save(tr('Документы с подписями.zip'), await pack.generateAsync({ type: 'uint8array' }))
 }
 export async function findFields(doc) {
   const found = []
@@ -255,7 +255,12 @@ export async function findFields(doc) {
       }
     for (let n = 0; n < items.length; n++) {
       const it = items[n]
-      if (!/(?:^|[^а-яё])(?:подпись|signature)(?![а-яё])/i.test(it.str)) continue
+      if (
+        !/(?:^|[^\p{L}])(?:подпись|signature|firma|assinatura|unterschrift|handtekening|podpis|imza|semnătură)(?!\p{L})/iu.test(
+          it.str,
+        )
+      )
+        continue
       const [x, y] = v.convertToViewportPoint(it.transform[4], it.transform[5])
       const blank = [it, ...items.slice(Math.max(0, n - 3), n + 4)].find(
         (t) => /_{3,}/.test(t.str) && Math.abs(t.transform[5] - it.transform[5]) < 15,

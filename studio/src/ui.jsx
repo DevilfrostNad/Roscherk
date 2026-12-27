@@ -1,3 +1,4 @@
+import { tr } from '../locale.cjs'
 import React, { useEffect } from 'react'
 import { X, Check, ChevronDown, LoaderCircle } from 'lucide-react'
 import { colors } from './ink'
@@ -60,7 +61,9 @@ export function Palette({ color, change }) {
         <button
           type="button"
           key={c}
-          title={['Синий', 'Тёмно-синий', 'Голубой', 'Фиолетовый', 'Чёрный', 'Зелёный'][i]}
+          title={
+            [tr('Синий'), tr('Тёмно-синий'), tr('Голубой'), tr('Фиолетовый'), tr('Чёрный'), tr('Зелёный')][i]
+          }
           onClick={() => change(c)}
           className={color === c ? 'chosen' : ''}
           style={{ '--swatch': c }}
@@ -69,12 +72,12 @@ export function Palette({ color, change }) {
         </button>
       ))}
       <label
-        title="Другой цвет"
+        title={tr('Другой цвет')}
         style={{ '--swatch': colors.includes(color) ? '' : color }}
         className={!colors.includes(color) ? 'chosen' : ''}
       >
         <input
-          aria-label="Другой цвет"
+          aria-label={tr('Другой цвет')}
           type="color"
           value={color}
           onChange={(e) => change(e.target.value)}
@@ -127,7 +130,7 @@ export function Dialog({ title, children, onClose, small = false }) {
         <div className="row">
           <h2>{title}</h2>
           <i />
-          {onClose && <Button tip="Закрыть" icon={X} onClick={onClose} />}
+          {onClose && <Button tip={tr('Закрыть')} icon={X} onClick={onClose} />}
         </div>
         {children}
       </section>

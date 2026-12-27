@@ -1,3 +1,4 @@
+import { current, tr } from '../locale.cjs'
 import React, { useState as state, useRef, useEffect, useMemo } from 'react'
 import {
   Check,
@@ -18,14 +19,9 @@ import {
 } from 'lucide-react'
 import { Button, Slider, Select, Palette, Dialog } from './ui'
 import { generate, defaults, picture, tight, cleanPicture } from './ink'
+import { parseName, normalizeName } from './names'
 import { fileImage } from './documents'
-const sample = 'Соколов Андрей Михайлович'
-const modes = [
-  ['auto', 'По ФИО', Type],
-  ['draw', 'От руки', PenLine],
-  ['photo', 'Из фото', ImagePlus],
-]
-const cleanName = (s) => s.trim().replace(/\s+/g, ' ')
+const cleanName = normalizeName
 function Draw({ change, o }) {
   const ref = useRef(),
     last = useRef(),
@@ -75,13 +71,13 @@ function Draw({ change, o }) {
   return (
     <div className="manual">
       <div className="row">
-        <h3>Нарисуйте подпись</h3>
+        <h3>{tr('Нарисуйте подпись')}</h3>
         <i />
         <Button icon={Undo2} disabled={empty} onClick={() => undo(false)}>
-          Отменить
+          {tr('Отменить')}
         </Button>
         <Button icon={Eraser} disabled={empty} onClick={() => undo(true)}>
-          Очистить
+          {tr('Очистить')}
         </Button>
       </div>
       <div className="drawing ruled">
@@ -108,9 +104,9 @@ function Draw({ change, o }) {
             update()
           }}
         />
-        {empty && <span>Рисуйте мышью, пальцем или стилусом</span>}
+        {empty && <span>{tr('Рисуйте мышью, пальцем или стилусом')}</span>}
       </div>
-      <p>Цвет и толщина применяются к новым штрихам.</p>
+      <p>{tr('Цвет и толщина применяются к новым штрихам.')}</p>
     </div>
   )
 }
@@ -124,7 +120,7 @@ function Photo({ change, o, notify }) {
     try {
       set(await fileImage(f))
     } catch {
-      notify('Выберите файл PNG или JPG')
+      notify(tr('Выберите файл PNG или JPG'))
     }
   }
   const result = useMemo(
@@ -135,11 +131,11 @@ function Photo({ change, o, notify }) {
   return (
     <div className="manual">
       <div className="row">
-        <h3>Подпись на светлом фоне</h3>
+        <h3>{tr('Подпись на светлом фоне')}</h3>
         <i />
         {img && (
           <Button onClick={() => file.current.click()} icon={Upload}>
-            Заменить
+            {tr('Заменить')}
           </Button>
         )}
       </div>
@@ -165,29 +161,39 @@ function Photo({ change, o, notify }) {
         {img ? (
           <img
             src={img.src.startsWith('blob:') ? result?.toDataURL() : img.src}
-            alt={result ? 'Подпись без фона' : 'Уменьшите порог удаления фона'}
+            alt={result ? tr('Подпись без фона') : tr('Уменьшите порог удаления фона')}
           />
         ) : (
           <>
             <ImagePlus />
-            <h3>Выберите фото или перетащите сюда</h3>
-            <span>JPG или PNG</span>
+            <h3>{tr('Выберите фото или перетащите сюда')}</h3>
+            <span>{tr('JPG или PNG')}</span>
           </>
         )}
       </button>
-      <Slider title="Удаление фона" value={threshold} max={155} unit="" onChange={cut} />
+      <Slider title={tr('Удаление фона')} value={threshold} max={155} unit="" onChange={cut} />
       <label className="check">
-        <input type="checkbox" checked={tint} onChange={() => recolor(!tint)} /> Использовать выбранный цвет
-        чернил
+        <input type="checkbox" checked={tint} onChange={() => recolor(!tint)} />{' '}
+        {tr('Использовать выбранный цвет чернил')}
       </label>
-      <p>Для лучшего результата обрежьте фото до области с подписью.</p>
+      <p>{tr('Для лучшего результата обрежьте фото до области с подписью.')}</p>
     </div>
   )
 }
 export default function Create({ store, useSign, download, notify }) {
+  const sample = tr('Соколов Андрей Михайлович')
+  const modes = [
+    ['auto', tr('По ФИО'), Type],
+    ['draw', tr('От руки'), PenLine],
+    ['photo', tr('Из фото'), ImagePlus],
+  ]
+  const [inputName, nameTo] = state(null)
+  const name = inputName ?? sample
+  const defaultOrder = current() === 'ru' ? 'first' : 'last'
+  const [order, orderTo] = state(null)
+  const actualOrder = order || defaultOrder
   const [zoom, expand] = state(false)
   const [mode, modeTo] = state('auto'),
-    [name, nameTo] = state(sample),
     [o, change] = state(defaults),
     [gen, reroll] = state(0),
     [choice, pick] = state(0),
@@ -195,7 +201,7 @@ export default function Create({ store, useSign, download, notify }) {
   const [query, setQuery] = state(sample),
     [settings, apply] = state(o)
   const auto = mode === 'auto',
-    valid = /^[а-яёa-z\s.'’\-]+$/i.test(query) && /[а-яёa-z]/i.test(query)
+    valid = !!parseName(query, actualOrder)
   useEffect(() => {
     const t = setTimeout(() => {
       setQuery(cleanName(name))
@@ -206,21 +212,23 @@ export default function Create({ store, useSign, download, notify }) {
   const gallery = useMemo(
     () =>
       auto && valid
-        ? Array.from({ length: 12 }, (_, n) => generate(query, n, gen, settings, 720).toDataURL())
+        ? Array.from({ length: 12 }, (_, n) =>
+            generate(query, n, gen, { ...settings, order: actualOrder }, 720).toDataURL(),
+          )
         : [],
-    [query, gen, settings, auto],
+    [query, gen, settings, auto, actualOrder],
   )
   const pending = auto && (query !== cleanName(name) || settings !== o)
   const sign = useMemo(() => {
     const art = auto
       ? gallery.length
-        ? picture(generate(query, choice, gen, settings, 1650))
+        ? picture(generate(query, choice, gen, { ...settings, order: actualOrder }, 1650))
         : null
       : manual
     return art
-      ? { ...art, name: cleanName(name) || (mode === 'photo' ? 'Из фото' : 'От руки'), kind: mode }
+      ? { ...art, name: cleanName(name) || (mode === 'photo' ? tr('Из фото') : tr('От руки')), kind: mode }
       : null
-  }, [manual, gallery, choice, name])
+  }, [manual, gallery, choice, name, mode, current()])
   const update = (k, v) => change({ ...o, [k]: v })
   const style = (title, key, min, max, unit) => (
     <Slider title={title} min={min} max={max} unit={unit} value={o[key]} onChange={(v) => update(key, v)} />
@@ -229,7 +237,7 @@ export default function Create({ store, useSign, download, notify }) {
     <div className="make">
       <main className="choices">
         <div className="row makeTitle">
-          <h1>Новая подпись</h1>
+          <h1>{tr('Новая подпись')}</h1>
           <i />
           <div className="seg">
             {modes.map(([id, n, I]) => (
@@ -241,7 +249,7 @@ export default function Create({ store, useSign, download, notify }) {
                   if (mode === id) return
                   modeTo(id)
                   setManual(null)
-                  if (name === sample) nameTo('')
+                  if (inputName === null) nameTo('')
                 }}
               >
                 {n}
@@ -251,8 +259,8 @@ export default function Create({ store, useSign, download, notify }) {
         </div>
         <div className="nameBox">
           <label htmlFor="fio">
-            {auto ? 'Фамилия, имя, отчество' : 'Название подписи'}
-            {auto && name === sample && <small>Пример</small>}
+            {auto ? tr('Полное имя') : tr('Название подписи')}
+            {auto && inputName === null && <small>{tr('Пример')}</small>}
           </label>
           <div className="field user">
             <UserRound />
@@ -260,18 +268,37 @@ export default function Create({ store, useSign, download, notify }) {
               id="fio"
               value={name}
               onFocus={(e) => {
-                if (name === sample) e.target.select()
+                if (inputName === null) e.target.select()
               }}
               maxLength={90}
-              onChange={(e) => nameTo(e.target.value)}
-              placeholder={auto ? 'Введите ФИО' : 'Например, Иванов А. С.'}
+              onChange={(e) => {
+                if (order === null) orderTo(defaultOrder)
+                nameTo(e.target.value)
+              }}
+              placeholder={auto ? tr('Введите ФИО') : tr('Например, Иванов А. С.')}
+              autoComplete="off"
+              spellCheck={false}
             />
+            {auto && (
+              <div className="orderPick">
+                <Select
+                  label={tr('Порядок имени и фамилии')}
+                  value={actualOrder}
+                  onChange={(v) => {
+                    orderTo(v)
+                    if (inputName === null)
+                      nameTo(name.split(' ').slice(1).concat(name.split(' ')[0]).join(' '))
+                  }}
+                  options={{ last: tr('Сначала имя'), first: tr('Сначала фамилия') }}
+                />
+              </div>
+            )}
           </div>
         </div>
         {auto ? (
           <>
             <div className="row variants">
-              <h3>Варианты подписи</h3>
+              <h3>{tr('Варианты подписи')}</h3>
               <span className="count">12</span>
               <i />
               <Button
@@ -283,7 +310,7 @@ export default function Create({ store, useSign, download, notify }) {
                   pick(0)
                 }}
               >
-                Другие варианты
+                {tr('Другие варианты')}
               </Button>
             </div>
             {valid ? (
@@ -294,7 +321,7 @@ export default function Create({ store, useSign, download, notify }) {
                     className={'variant ' + (n === choice ? 'selected' : '')}
                     key={n}
                     aria-pressed={choice === n}
-                    aria-label={'Вариант ' + (n + 1)}
+                    aria-label={tr('Вариант ') + (n + 1)}
                     onClick={() => pick(n)}
                   >
                     <img draggable="false" alt="" src={url} />
@@ -310,8 +337,10 @@ export default function Create({ store, useSign, download, notify }) {
             ) : (
               <div className="empty smallEmpty">
                 <PenLine />
-                <h3>{query ? 'Используйте буквы кириллицы или латиницы' : 'Введите фамилию или ФИО'}</h3>
-                <p>Здесь появятся варианты подписи</p>
+                <h3>
+                  {query ? tr('Используйте буквы кириллицы или латиницы') : tr('Введите фамилию или ФИО')}
+                </h3>
+                <p>{tr('Здесь появятся варианты подписи')}</p>
               </div>
             )}
           </>
@@ -323,10 +352,10 @@ export default function Create({ store, useSign, download, notify }) {
       </main>
       <aside className="config panel">
         <div className="row">
-          <h3>Ваша подпись</h3>
+          <h3>{tr('Ваша подпись')}</h3>
           <i />
           <Button
-            tip="Скачать PNG"
+            tip={tr('Скачать PNG')}
             icon={Download}
             disabled={!sign || pending}
             onClick={() => download(sign)}
@@ -335,13 +364,13 @@ export default function Create({ store, useSign, download, notify }) {
         <button
           type="button"
           className="preview ruled inspect"
-          title="Увеличить подпись"
+          title={tr('Увеличить подпись')}
           disabled={!sign}
           onClick={() => expand(true)}
         >
           {sign ? (
             <>
-              <img src={sign.url} alt="Предпросмотр подписи" />
+              <img src={sign.url} alt={tr('Предпросмотр подписи')} />
               <Maximize2 />
             </>
           ) : (
@@ -349,66 +378,66 @@ export default function Create({ store, useSign, download, notify }) {
           )}
         </button>
         {zoom && sign && (
-          <Dialog title="Подпись на белом фоне" onClose={() => expand(false)}>
+          <Dialog title={tr('Подпись на белом фоне')} onClose={() => expand(false)}>
             <div className="paperSample">
               <img src={sign.url} alt={sign.name} />
             </div>
             <div className="row">
               <i />
               <Button icon={Download} className="outline" onClick={() => download(sign)}>
-                Скачать PNG
+                {tr('Скачать PNG')}
               </Button>
               <Button className="primary" onClick={() => expand(false)}>
-                Готово
+                {tr('Готово')}
               </Button>
             </div>
           </Dialog>
         )}
         <div className="row settingsTitle">
           <SlidersHorizontal />
-          <h3>Настройки</h3>
+          <h3>{tr('Настройки')}</h3>
           <i />
-          <Button icon={RotateCcw} tip="Сбросить настройки" onClick={() => change(defaults)} />
+          <Button icon={RotateCcw} tip={tr('Сбросить настройки')} onClick={() => change(defaults)} />
         </div>
         <div className="controls">
           <div>
-            <label>Цвет чернил</label>
+            <label>{tr('Цвет чернил')}</label>
             <Palette color={o.color} change={(v) => update('color', v)} />
           </div>
-          {mode !== 'photo' && style('Толщина линии', 'pressure', 5, 100)}
+          {mode !== 'photo' && style(tr('Толщина линии'), 'pressure', 5, 100)}
           {auto && (
             <>
-              {style('Наклон букв', 'slant', -15, 45, '°')}
-              {style('Размашистость', 'spread', 0, 100)}
-              {style('Читаемость', 'clarity', 0, 100)}
+              {style(tr('Наклон букв'), 'slant', -15, 45, '°')}
+              {style(tr('Размашистость'), 'spread', 0, 100)}
+              {style(tr('Читаемость'), 'clarity', 0, 100)}
               <div className="opt">
-                <label>Состав</label>
+                <label>{tr('Состав')}</label>
                 <Select
-                  label="Состав"
+                  label={tr('Состав')}
                   value={o.mode}
                   onChange={(v) => update('mode', v)}
                   options={{
-                    auto: 'Разный',
-                    full: 'Фамилия',
-                    short: 'Часть фамилии',
-                    initial: 'Инициалы',
-                    pair: 'Инициалы и фамилия',
+                    auto: tr('Разный'),
+                    full: tr('Фамилия'),
+                    short: tr('Часть фамилии'),
+                    initial: tr('Инициалы'),
+                    pair: tr('Инициалы и фамилия'),
                   }}
                 />
               </div>
               <div className="opt">
-                <label>Росчерк</label>
+                <label>{current() === 'ru' ? 'Росчерк' : 'Flourish'}</label>
                 <Select
-                  label="Росчерк"
+                  label={current() === 'ru' ? 'Росчерк' : 'Flourish'}
                   value={o.ending}
                   onChange={(v) => update('ending', v)}
                   options={{
-                    auto: 'Разный',
-                    loop: 'Петля',
-                    sweep: 'Взмах',
-                    line: 'Подчёркивание',
-                    oval: 'Овал',
-                    none: 'Без росчерка',
+                    auto: tr('Разный'),
+                    loop: tr('Петля'),
+                    sweep: tr('Взмах'),
+                    line: tr('Подчёркивание'),
+                    oval: tr('Овал'),
+                    none: tr('Без росчерка'),
                   }}
                 />
               </div>
@@ -422,7 +451,7 @@ export default function Create({ store, useSign, download, notify }) {
             icon={BookmarkPlus}
             onClick={() => store(sign)}
           >
-            Сохранить в библиотеку
+            {tr('Сохранить в библиотеку')}
           </Button>
           <Button
             disabled={!sign || pending}
@@ -430,7 +459,7 @@ export default function Create({ store, useSign, download, notify }) {
             icon={FilePlus2}
             onClick={() => useSign(sign)}
           >
-            Вставить в документ
+            {tr('Вставить в документ')}
           </Button>
         </div>
       </aside>

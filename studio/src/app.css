@@ -1024,3 +1024,108 @@ input[type='checkbox'] {
   width: 100%;
   min-height: 0;
 }
+.languageButton {
+  color: #465a79;
+  font-size: 13px;
+  padding: 0 10px;
+  gap: 6px;
+}
+.languageButton svg:last-child {
+  width: 13px;
+}
+.orderPick {
+  border-left: 1px solid var(--line);
+  padding-left: 8px;
+  max-width: 42%;
+}
+.orderPick .select select {
+  height: 29px;
+  padding: 0 28px 0 9px;
+  font-size: 12px;
+  color: #4f6282;
+  border: none;
+  border-radius: 6px;
+  background: #f4f7fc;
+  font-weight: 650;
+}
+.orderPick .select svg {
+  width: 14px;
+  right: 8px;
+}
+.prefs {
+  display: grid;
+  gap: 15px;
+  margin-top: 20px;
+}
+.prefLang {
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--line);
+}
+.prefLang .select {
+  width: 185px;
+}
+.prefs .check {
+  font-size: 14px;
+  cursor: pointer;
+}
+.prefs p {
+  font-size: 13px;
+}
+.prefs .version {
+  color: var(--blue);
+  font-size: 12px;
+}
+.updateState {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-radius: 12px;
+  padding: 17px;
+  font-weight: 650;
+  background: #f2f6fc;
+}
+.updateState div {
+  flex: 1;
+}
+.updateState progress {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  accent-color: var(--blue);
+  height: 8px;
+}
+@media (max-width: 1120px) {
+  header {
+    padding: 0 16px;
+  }
+  .brand {
+    margin-right: 12px;
+    font-size: 20px;
+    gap: 7px;
+  }
+  .brand svg {
+    width: 33px;
+    height: 33px;
+  }
+  nav .btn {
+    font-size: 13px;
+    padding: 0 8px;
+    gap: 6px;
+  }
+  header .btn.primary {
+    padding: 0 12px;
+  }
+  header .btn.icon {
+    width: 33px;
+  }
+  .languageButton {
+    padding: 0 6px;
+  }
+  header .sep {
+    margin: 0 5px;
+  }
+}
+
+.prefs .check {
+  margin: 3px 0 0;
+}

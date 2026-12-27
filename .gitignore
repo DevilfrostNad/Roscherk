@@ -29,3 +29,4 @@ biblioteka.json*
 Thumbs.db
 .idea/
 .vscode/
+!/studio/update-public.pem

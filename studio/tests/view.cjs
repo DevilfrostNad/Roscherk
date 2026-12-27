@@ -2,6 +2,12 @@ const { _electron } = require('playwright-core')
 const path = require('node:path')
 const root = path.resolve(__dirname, '..')
 async function run(fn, dir = 'qa') {
+  const profile = path.resolve(root, '../' + dir)
+  if (!dir.startsWith('test-en-')) {
+    const fs = require('node:fs')
+    fs.mkdirSync(profile, { recursive: true })
+    fs.writeFileSync(path.join(profile, 'settings.json'), JSON.stringify({ choice: 'ru', auto: false }))
+  }
   const app = await _electron.launch({
     executablePath: process.env.APP_BINARY || require('electron'),
     args: ['--user-data-dir=' + path.resolve(root, '../' + dir), ...(process.env.APP_BINARY ? [] : [root])],

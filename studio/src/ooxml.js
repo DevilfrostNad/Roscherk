@@ -1,3 +1,4 @@
+import { tr } from '../locale.cjs'
 import Zip from 'jszip'
 const off = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships'
 const base = 'http://schemas.openxmlformats.org/drawingml/2006/'
@@ -16,7 +17,7 @@ const ns =
   'spreadsheetDrawing" xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"'
 const xml = (s) => {
   const d = new DOMParser().parseFromString(s, 'application/xml')
-  if (d.querySelector('parsererror') || d.doctype) throw Error('Повреждённая структура Office')
+  if (d.querySelector('parsererror') || d.doctype) throw Error(tr('Повреждённая структура Office'))
   return d
 }
 const all = (d, k) => Array.from(d.getElementsByTagNameNS('*', k))
@@ -39,11 +40,15 @@ function relation(d, id, type, target) {
 function linked(file, rels, id) {
   const rel = all(rels, 'Relationship').find((r) => r.getAttribute('Id') === id)
   if (!rel || rel.getAttribute('TargetMode') === 'External')
-    throw Error('Не удалось прочитать связь Office')
+    throw Error(tr('Не удалось прочитать связь Office'))
   const url = new URL(rel.getAttribute('Target'), 'https://package.invalid/' + file)
   return decodeURIComponent(url.pathname.slice(1))
 }
-const norm = (v) => v.toLowerCase().replace(/[^a-zа-яё0-9]/gi, '')
+const norm = (v) =>
+  v
+    .normalize('NFC')
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]/gu, '')
 async function paragraphAnchors(doc, body) {
   const ps = all(body, 'p').filter((p) => !p.closest('txbxContent'))
   const texts = ps.map((p) =>
@@ -238,7 +243,7 @@ export async function editable(doc, overlays) {
       const xywh = [a.left, a.top, a.width, a.height].map((n) => Math.max(0, Math.round(n * 12700)))
       if (word) {
         if (!anchors[page])
-          throw Error('Не найден абзац для привязки на странице ' + (page + 1) + '. Сохраните PDF.')
+          throw Error(tr('Не найден абзац для привязки на странице ') + (page + 1) + tr('. Сохраните PDF.'))
         const p = anchors[page]
         p.insertBefore(
           wordNode(++id, key, ...xywh),

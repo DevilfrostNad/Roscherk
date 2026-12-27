@@ -1,3 +1,4 @@
+import { current as activeLanguage, tr } from '../locale.cjs'
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import {
   X,
@@ -52,7 +53,7 @@ function Page({ doc, zoom, changeZoom, select, id, add, change, selectPage, noti
       .then((x) => {
         if (ok) viewport(x)
       })
-      .catch(() => notify('Не удалось показать страницу'))
+      .catch(() => notify(tr('Не удалось показать страницу')))
     frame.current.scrollTo(0, 0)
     return () => {
       ok = false
@@ -85,7 +86,7 @@ function Page({ doc, zoom, changeZoom, select, id, add, change, selectPage, noti
     render().catch((e) => {
       if (ok) {
         console.error(e)
-        notify('Ошибка показа страницы')
+        notify(tr('Ошибка показа страницы'))
       }
     })
     return () => {
@@ -173,12 +174,12 @@ function Page({ doc, zoom, changeZoom, select, id, add, change, selectPage, noti
                       <>
                         <span
                           className="resize"
-                          title="Изменить размер"
+                          title={tr('Изменить размер')}
                           onPointerDown={(e) => start(e, m, 'scale')}
                         />
                         <span
                           className="rotate"
-                          title="Повернуть"
+                          title={tr('Повернуть')}
                           onPointerDown={(e) => start(e, m, 'rotate')}
                         >
                           <RotateCw />
@@ -192,34 +193,36 @@ function Page({ doc, zoom, changeZoom, select, id, add, change, selectPage, noti
         )}
       </div>
       <div className="pageTools">
-        <Button tip="Назад" icon={ChevronLeft} disabled={!k} onClick={() => selectPage(k - 1)} />
-        <select aria-label="Страница" value={k} onChange={(e) => selectPage(+e.target.value)}>
+        <Button tip={tr('Назад')} icon={ChevronLeft} disabled={!k} onClick={() => selectPage(k - 1)} />
+        <select aria-label={tr('Страница')} value={k} onChange={(e) => selectPage(+e.target.value)}>
           {Array.from({ length: doc.count }, (_, i) => (
             <option value={i} key={i}>
               {doc.sheets?.[i].name || i + 1}
             </option>
           ))}
         </select>
-        <span>из {doc.count}</span>
+        <span>
+          {tr('из')} {doc.count}
+        </span>
         <Button
-          tip="Вперёд"
+          tip={tr('Вперёд')}
           icon={ChevronRight}
           disabled={k === doc.count - 1}
           onClick={() => selectPage(k + 1)}
         />
         <span className="sep" />
         <Button
-          tip="Уменьшить"
+          tip={tr('Уменьшить')}
           icon={Minus}
           onClick={() => changeZoom(Math.max(1, Math.round(scale * 80)))}
         />
         <b>{Math.round(scale * 100)}%</b>
         <Button
-          tip="Увеличить"
+          tip={tr('Увеличить')}
           icon={Plus}
           onClick={() => changeZoom(Math.min(600, Math.round(scale * 125)))}
         />
-        <Button tip="Показать целиком" icon={Maximize} onClick={() => changeZoom(0)} />
+        <Button tip={tr('Показать целиком')} icon={Maximize} onClick={() => changeZoom(0)} />
       </div>
     </div>
   )
@@ -231,20 +234,20 @@ function Export({ doc, docs, close, run }) {
   const fmts = doc.formats.filter((f) => targets.every((d) => d.formats.includes(f)))
   const unmarked = targets.filter((t) => !t.marks.length).length
   return (
-    <Dialog title="Сохранить копию" onClose={close}>
+    <Dialog title={tr('Сохранить копию')} onClose={close}>
       <div className="form">
         {docs.length > 1 && (
           <Select
-            label="Файлы для сохранения"
+            label={tr('Файлы для сохранения')}
             value={batch ? 'batch' : 'one'}
-            options={{ one: 'Текущий документ', batch: 'Все документы в ZIP (' + docs.length + ')' }}
+            options={{ one: tr('Текущий документ'), batch: tr('Все документы в ZIP (') + docs.length + ')' }}
             onChange={(v) => {
               toggle(v === 'batch')
               choose('pdf')
             }}
           />
         )}
-        <h3 className="truncate">{batch ? 'Архив ZIP' : doc.name}</h3>
+        <h3 className="truncate">{batch ? tr('Архив ZIP') : doc.name}</h3>
         <div className="row">
           {fmts.map((f) => (
             <Button key={f} className={format === f ? 'soft active' : 'outline'} onClick={() => choose(f)}>
@@ -254,24 +257,33 @@ function Export({ doc, docs, close, run }) {
         </div>
         <p>
           {format === 'pdf'
-            ? 'Положение подписей соответствует предпросмотру.'
+            ? tr('Положение подписей соответствует предпросмотру.')
             : format.startsWith('doc')
-              ? 'Подпись привязывается к абзацу на странице. При изменении разметки она может сместиться. Проверьте копию в Word.'
+              ? tr(
+                  'Подпись привязывается к абзацу на странице. При изменении разметки она может сместиться. Проверьте копию в Word.',
+                )
               : format.startsWith('xls')
-                ? 'Подпись вставляется как рисунок на листе. Проверьте положение и область печати в Excel.'
-                : 'Вы получите изображение исходного размера с подписью.'}
+                ? tr(
+                    'Подпись вставляется как рисунок на листе. Проверьте положение и область печати в Excel.',
+                  )
+                : tr('Вы получите изображение исходного размера с подписью.')}
         </p>
         {['xls', 'doc'].includes(format) && (
-          <p className="danger">Преобразование в старый формат может изменить оформление и содержимое.</p>
+          <p className="danger">
+            {tr('Преобразование в старый формат может изменить оформление и содержимое.')}
+          </p>
         )}
         {targets.some((t) => t.signed) && (
           <p className="danger">
-            В PDF обнаружены поля подписи. Пересохранение может нарушить действительность цифровой подписи.
+            {tr(
+              'В PDF обнаружены поля подписи. Пересохранение может нарушить действительность цифровой подписи.',
+            )}
           </p>
         )}
         {!!unmarked && (
           <p className="note">
-            Без отметок осталось документов — {unmarked}. Добавьте отметки перед сохранением.
+            {tr('Без отметок осталось документов —')} {unmarked}
+            {tr('. Добавьте отметки перед сохранением.')}
           </p>
         )}
         <Button
@@ -280,7 +292,7 @@ function Export({ doc, docs, close, run }) {
           icon={Download}
           onClick={() => run(targets, format)}
         >
-          Сохранить {batch ? 'ZIP' : format.toUpperCase()}
+          {tr('Сохранить')} {batch ? 'ZIP' : format.toUpperCase()}
         </Button>
       </div>
     </Dialog>
@@ -307,16 +319,16 @@ function Props({ m, change, del, copy, repeat }) {
   return (
     <div className="props">
       <div className="row">
-        <h3>Положение</h3>
+        <h3>{tr('Положение')}</h3>
         <i />
-        <Button icon={Copy} tip="Дублировать" onClick={copy} />
-        <Button icon={Trash2} tip="Удалить" onClick={del} />
+        <Button icon={Copy} tip={tr('Дублировать')} onClick={copy} />
+        <Button icon={Trash2} tip={tr('Удалить')} onClick={del} />
       </div>
-      {param('Ширина', 'w', 1, 100, '%', 100)}
-      {param('Поворот', 'angle', -180, 180, '°')}
-      {param('Непрозрачность', 'opacity', 10, 100)}
+      {param(tr('Ширина'), 'w', 1, 100, '%', 100)}
+      {param(tr('Поворот'), 'angle', -180, 180, '°')}
+      {param(tr('Непрозрачность'), 'opacity', 10, 100)}
       <Button icon={Layers3} className="outline full" onClick={() => repeat(false)}>
-        На все страницы
+        {tr('На все страницы')}
       </Button>
     </div>
   )
@@ -418,7 +430,14 @@ export default function Editor({
     else {
       const t =
         what === 'today'
-          ? new Date().toLocaleDateString('ru-RU')
+          ? new Date().toLocaleDateString(
+              activeLanguage() === 'ru'
+                ? 'ru-RU'
+                : /^en-/i.test(navigator.language)
+                  ? navigator.language
+                  : 'en-GB',
+              { year: 'numeric', month: activeLanguage() === 'ru' ? '2-digit' : 'short', day: '2-digit' },
+            )
           : what === 'name'
             ? art?.name
             : text.trim()
@@ -428,7 +447,7 @@ export default function Editor({
       }
     }
     if (!item) {
-      notify('Сначала создайте подпись')
+      notify(tr('Сначала создайте подпись'))
       return
     }
     if (item.kind !== 'label') choose(item)
@@ -450,7 +469,7 @@ export default function Editor({
     if (
       d.saved !== d.marks &&
       (d.saved.length || d.marks.length) &&
-      !confirm('Закрыть «' + d.name + '» без сохранения изменений?')
+      !confirm(tr('Закрыть «') + d.name + tr('» без сохранения изменений?'))
     )
       return
     const other = docs.filter((t) => t !== d)
@@ -460,7 +479,7 @@ export default function Editor({
   }
   async function repeat() {
     if (doc.count === 1) {
-      notify('В документе одна страница')
+      notify(tr('В документе одна страница'))
       return
     }
     const group = selected.group || uid()
@@ -468,7 +487,7 @@ export default function Editor({
     for (let p = 0; p < doc.count; p++)
       marks.push(clampMark({ ...selected, group, id: p === k ? id : uid(), page: p }, await view(doc, p)))
     commit(marks)
-    notify('Отметка добавлена на все страницы')
+    notify(tr('Отметка добавлена на все страницы'))
   }
   const apply = async (pattern, toAll) => {
     if (!pattern.length) return
@@ -513,10 +532,10 @@ export default function Editor({
     close()
     notify(
       skipped
-        ? 'Некоторых страниц нет. Пропущено отметок — ' + skipped
+        ? tr('Некоторых страниц нет. Пропущено отметок — ') + skipped
         : added
-          ? 'Проверьте расположение отметок'
-          : 'Эти отметки уже есть на документе',
+          ? tr('Проверьте расположение отметок')
+          : tr('Эти отметки уже есть на документе'),
     )
   }
   const template = async () => {
@@ -524,28 +543,29 @@ export default function Editor({
     const t = { name: text.trim(), id: uid(), marks: doc.marks }
     if (await edit({ ...lib, templates: [t, ...lib.templates] })) {
       close()
-      notify('Шаблон сохранён')
+      notify(tr('Шаблон сохранён'))
     }
   }
   const search = () =>
-    busy('Ищу поля для подписи…', async () => {
+    busy(tr('Ищу поля для подписи…'), async () => {
       const loc = await findFields(doc)
       if (!loc.length) {
-        notify('Поля не найдены. Перетащите подпись на страницу вручную.')
+        notify(tr('Поля не найдены. Перетащите подпись на страницу вручную.'))
         return
       }
       const marks = loc.map((p) => make(art, p, doc.views[p.page]))
-      if (!confirm('Найдено мест для подписи — ' + marks.length + '. Разместить выбранную подпись?')) return
+      if (!confirm(tr('Найдено мест для подписи — ') + marks.length + tr('. Разместить выбранную подпись?')))
+        return
       commit([...doc.marks, ...marks])
       jump(marks[0])
-      notify('Проверьте положение подписей перед сохранением')
+      notify(tr('Проверьте положение подписей перед сохранением'))
     })
   const run = async (targets, format) =>
-    busy('Сохраняю копию…', async () => {
+    busy(tr('Сохраняю копию…'), async () => {
       if (await exportMany(targets, format)) {
         update(docs.map((d) => (targets.includes(d) ? { ...d, saved: d.marks } : d)))
         close()
-        notify('Сохранено')
+        notify(tr('Сохранено'))
       }
     })
   useEffect(() => {
@@ -589,7 +609,7 @@ export default function Editor({
     <div className="editor">
       <div className="filebar row">
         <FileText />
-        <select value={doc.id} aria-label="Открытые документы" onChange={(e) => select(e.target.value)}>
+        <select value={doc.id} aria-label={tr('Открытые документы')} onChange={(e) => select(e.target.value)}>
           {docs.map((d, i) => (
             <option key={d.id} value={d.id}>
               {docs.length > 1 ? i + 1 + '. ' : ''}
@@ -597,28 +617,33 @@ export default function Editor({
             </option>
           ))}
         </select>
-        <Button tip="Закрыть документ" icon={X} onClick={() => remove(doc)} />
+        <Button tip={tr('Закрыть документ')} icon={X} onClick={() => remove(doc)} />
         <span className="sep" />
-        <Button icon={Undo2} tip="Отменить" disabled={!doc.past.length} onClick={() => history(true)} />
-        <Button icon={Redo2} tip="Повторить" disabled={!doc.future.length} onClick={() => history(false)} />
+        <Button icon={Undo2} tip={tr('Отменить')} disabled={!doc.past.length} onClick={() => history(true)} />
+        <Button
+          icon={Redo2}
+          tip={tr('Повторить')}
+          disabled={!doc.future.length}
+          onClick={() => history(false)}
+        />
         <i />
         <Button icon={LayoutTemplate} onClick={() => dialog('templates')}>
-          Шаблоны
+          {tr('Шаблоны')}
         </Button>
         <Button className="primary" icon={Download} onClick={() => dialog('export')}>
-          Экспорт
+          {tr('Экспорт')}
         </Button>
       </div>
       <div className="workspace">
         <aside className="left">
           <div className="row">
-            <h3>Подписи</h3>
+            <h3>{tr('Подписи')}</h3>
             <i />
-            <Button tip="Создать подпись" icon={Plus} onClick={create} />
+            <Button tip={tr('Создать подпись')} icon={Plus} onClick={create} />
           </div>
           {!list.length ? (
             <Button className="soft full" icon={Plus} onClick={create}>
-              Создать подпись
+              {tr('Создать подпись')}
             </Button>
           ) : (
             <>
@@ -638,30 +663,30 @@ export default function Editor({
                 ))}
               </div>
               <Button className="soft full" icon={Plus} onClick={() => add(art)}>
-                Вставить подпись
+                {tr('Вставить подпись')}
               </Button>
-              <p>Или перетащите её на лист</p>
+              <p>{tr('Или перетащите её на лист')}</p>
             </>
           )}
           <hr />
-          <h3>Добавить</h3>
+          <h3>{tr('Добавить')}</h3>
           <Button
             icon={CalendarDays}
             draggable
             onDragStart={(e) => drag(e, 'today')}
             onClick={() => add('today')}
           >
-            Сегодняшняя дата
+            {tr('Сегодняшняя дата')}
           </Button>
           <Button icon={UserRound} onClick={() => openForm('text', art?.name || '')}>
-            Расшифровка
+            {tr('Расшифровка')}
           </Button>
           <Button icon={Type} onClick={() => openForm('text')}>
-            Свой текст
+            {tr('Свой текст')}
           </Button>
           <hr />
           <Button icon={ScanSearch} disabled={!art} onClick={search}>
-            Найти поля подписи
+            {tr('Найти поля подписи')}
           </Button>
         </aside>
         <Page
@@ -677,17 +702,17 @@ export default function Editor({
               key={id}
               m={selected}
               {...{ change, copy, del }}
-              repeat={() => busy('Размещаю…', repeat)}
+              repeat={() => busy(tr('Размещаю…'), repeat)}
             />
           ) : (
             <div className="hint">
               <MousePointer2 />
-              <p>Выберите отметку на листе, чтобы настроить размер и поворот.</p>
+              <p>{tr('Выберите отметку на листе, чтобы настроить размер и поворот.')}</p>
             </div>
           )}
           <hr />
           <div className="row">
-            <h3>На документе</h3>
+            <h3>{tr('На документе')}</h3>
             <span className="count">{doc.marks.length}</span>
           </div>
           <div className="marks">
@@ -698,13 +723,13 @@ export default function Editor({
                 <b>{m.page + 1}</b>
               </button>
             ))}
-            {!doc.marks.length && <p>Пока нет отметок</p>}
+            {!doc.marks.length && <p>{tr('Пока нет отметок')}</p>}
           </div>
           {!!doc.marks.length && (
             <>
               <hr />
               <Button className="outline full" icon={BookmarkPlus} onClick={() => openForm('template')}>
-                Создать шаблон
+                {tr('Создать шаблон')}
               </Button>
             </>
           )}
@@ -714,47 +739,48 @@ export default function Editor({
               disabled={!doc.marks.length}
               icon={Files}
               onClick={() => {
-                if (confirm('Добавить отметки этого файла на те же страницы остальных документов?'))
-                  busy('Расставляю отметки…', () => apply(doc.marks, true))
+                if (confirm(tr('Добавить отметки этого файла на те же страницы остальных документов?')))
+                  busy(tr('Расставляю отметки…'), () => apply(doc.marks, true))
               }}
             >
-              На все файлы
+              {tr('На все файлы')}
             </Button>
           )}
         </aside>
       </div>
       {modal === 'export' && <Export {...{ doc, docs, close, run }} />}
       {modal === 'templates' && (
-        <Dialog title="Шаблоны размещения" onClose={close}>
+        <Dialog title={tr('Шаблоны размещения')} onClose={close}>
           <div className="form">
             <p>
-              Шаблон хранит подписи, текст, даты и места на страницах. Перед применением проверьте дату и
-              состав отметок.
+              {tr(
+                'Шаблон хранит подписи, текст, даты и места на страницах. Перед применением проверьте дату и состав отметок.',
+              )}
             </p>
             {!lib.templates.length && (
               <p className="note">
-                Пока нет шаблонов. Разместите отметки на документе и сохраните их расположение.
+                {tr('Пока нет шаблонов. Разместите отметки на документе и сохраните их расположение.')}
               </p>
             )}
             {lib.templates.map((t) => (
               <div className="row template" key={t.id}>
                 <b className="truncate">{t.name}</b>
                 <i />
-                <Button className="soft" onClick={() => busy('Применяю…', () => apply(t.marks, false))}>
-                  Применить
+                <Button className="soft" onClick={() => busy(tr('Применяю…'), () => apply(t.marks, false))}>
+                  {tr('Применить')}
                 </Button>
                 {docs.length > 1 && (
                   <Button
-                    tip="Применить ко всем файлам"
+                    tip={tr('Применить ко всем файлам')}
                     icon={Files}
-                    onClick={() => busy('Применяю…', () => apply(t.marks, true))}
+                    onClick={() => busy(tr('Применяю…'), () => apply(t.marks, true))}
                   />
                 )}
                 <Button
-                  tip="Удалить шаблон"
+                  tip={tr('Удалить шаблон')}
                   icon={Trash2}
                   onClick={() => {
-                    if (confirm('Удалить шаблон?'))
+                    if (confirm(tr('Удалить шаблон?')))
                       edit({ ...lib, templates: lib.templates.filter((o) => o.id !== t.id) })
                   }}
                 />
@@ -766,13 +792,17 @@ export default function Editor({
               icon={Plus}
               onClick={() => openForm('template')}
             >
-              Сохранить текущее размещение
+              {tr('Сохранить текущее размещение')}
             </Button>
           </div>
         </Dialog>
       )}
       {['text', 'template'].includes(modal) && (
-        <Dialog title={modal === 'text' ? 'Текст на документе' : 'Сохранить шаблон'} onClose={close} small>
+        <Dialog
+          title={modal === 'text' ? tr('Текст на документе') : tr('Сохранить шаблон')}
+          onClose={close}
+          small
+        >
           <form
             className="form"
             onSubmit={(e) => {
@@ -786,14 +816,14 @@ export default function Editor({
           >
             <input
               className="field"
-              placeholder={modal === 'text' ? 'Введите текст' : 'Название шаблона'}
+              placeholder={modal === 'text' ? tr('Введите текст') : tr('Название шаблона')}
               autoFocus
               value={text}
               maxLength={100}
               onChange={(e) => type(e.target.value)}
             />
             <button className="btn primary" disabled={!text.trim()} type="submit">
-              {modal === 'text' ? 'Добавить' : 'Сохранить'}
+              {modal === 'text' ? tr('Добавить') : tr('Сохранить')}
             </button>
           </form>
         </Dialog>

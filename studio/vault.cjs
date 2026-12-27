@@ -1,3 +1,4 @@
+const { tr } = require('./locale.cjs')
 const crypto = require('node:crypto')
 const fs = require('node:fs/promises')
 const derive = require('node:util').promisify(crypto.scrypt)
@@ -22,7 +23,7 @@ class Vault {
       raw = { data: { list: [], templates: [] } }
     }
     if (!raw.salt) {
-      if (!Array.isArray(raw.data?.list)) throw Error('Не удалось прочитать библиотеку')
+      if (!Array.isArray(raw.data?.list)) throw Error(tr('Не удалось прочитать библиотеку'))
       this.open = true
       return { data: raw.data, secure: false }
     }
@@ -39,14 +40,14 @@ class Vault {
       return { data, secure: true }
     } catch {
       key.fill(0)
-      throw Error('Неверный пароль или файл повреждён')
+      throw Error(tr('Неверный пароль или файл повреждён'))
     }
   }
   async write(data, newPassword) {
-    if (!this.open) throw Error('Библиотека заблокирована')
+    if (!this.open) throw Error(tr('Библиотека заблокирована'))
     let { key, salt } = this
     if (newPassword !== undefined) {
-      if (newPassword && newPassword.length < 8) throw Error('Минимум 8 символов')
+      if (newPassword && newPassword.length < 8) throw Error(tr('Минимум 8 символов'))
       salt = newPassword ? crypto.randomBytes(16).toString('base64') : null
       key = salt ? await derive(newPassword, Buffer.from(salt, 'base64'), 32, opts) : null
     }

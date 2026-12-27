@@ -1,3 +1,4 @@
+import { parseName, accentsFor } from './names'
 import { ballpoint } from './ballpoint'
 import { upper, lower, hasty, looped } from './letters.js'
 
@@ -73,14 +74,7 @@ function plot(path, add) {
 export function generate(name, index, gen, o, res = 780) {
   const rand = randomFor(name + '!' + index + '!' + gen),
     jitter = () => rand() * 2 - 1
-  const parts = name
-    .trim()
-    .toLowerCase()
-    .split(/\s+/)
-    .map((s) => s.slice(0, 32).replace(/['’.]/g, ''))
-    .filter(Boolean)
-  const [fam = 'с', first = '', mid = ''] = parts,
-    init = (first[0] || '') + (mid[0] || '')
+  const { family: fam, initials: init, last } = parseName(name, o.order)
   const style = (index + gen * 5) % 12
   // Body size, pitch, lean, rise, initial spacing, curvature, pen lift.
   const variants = [
@@ -115,13 +109,14 @@ export function generate(name, index, gen, o, res = 780) {
           'short',
         ][style]
       : o.mode
-  const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1)
-  const letters = cap(form === 'short' ? fam.slice(0, Math.floor(2.5 + rand() * 2 + o.clarity / 37)) : fam)
+  const cap = (letter) => ({ ...letter, char: letter.char.toUpperCase() })
+  const bodyLetters = form === 'short' ? fam.slice(0, Math.floor(2.5 + rand() * 2 + o.clarity / 37)) : fam
+  const letters = bodyLetters.map((l, i) => (i === 0 || /[-'’]/.test(bodyLetters[i - 1].char) ? cap(l) : l))
   const text =
-    form === 'initial' && init
-      ? (fam[0] + init).toUpperCase()
+    form === 'initial' && init.length
+      ? (last ? [...init, fam[0]] : [fam[0], ...init]).map(cap)
       : form === 'pair'
-        ? init.toUpperCase() + letters
+        ? [...init.map(cap), ...letters]
         : letters
   const prefix = form === 'pair' ? init.length : 0
   const width = (0.6 + o.spread * 0.008) * pitch * (1 + jitter() * 0.09)
@@ -175,21 +170,33 @@ export function generate(name, index, gen, o, res = 780) {
   }
   const capitalSize = 0.95 + 0.26 * rand(),
     bodyHeight = body * (0.93 + rand() * 0.21)
-  for (const [i, l] of Array.from(text).entries()) {
-    const big = l === l.toUpperCase() && l !== '-'
+  for (const [i, letter] of text.entries()) {
+    const l = letter.char
+    const big = l === l.toUpperCase() && !/[’'-]/.test(l)
     const fast = !big && rand() < tempo * 0.94
     const block = big
       ? (([1, 4, 5, 7, 9, 10, 11].includes(style) || (gen > 0 && rand() > 0.6)) && looped[l]) || upper[l]
       : (fast && hasty[l]) || lower[l]
-    const [advance, d] = block || lower.и
+    const [advance, d] = block
+    const accents = accentsFor(letter, big, advance)
     const sx = width * (big ? capitalSize : 1) * (0.87 + 0.22 * rand())
     const sy = big
       ? capitalSize * (i < prefix ? 0.63 + 0.3 * rand() : 1)
       : bodyHeight * (0.83 + rand() * 0.33) * (1 - (tempo * 0.21 * i) / text.length)
-    const scrawl = !big && i > prefix + 1 && rand() < tempo * 0.43
+    const scrawl = !big && !accents.length && !/[’'-]/.test(l) && i > prefix + 1 && rand() < tempo * 0.43
     base = base * 0.63 + jitter() * (big ? 4 : 2 + 3 * tempo)
     const sketch = rand() < 0.52 ? 'M0 5 Q15 34 8 10 Q5 -3 19 5' : 'M0 5 L9 21 L7 4 Q14 16 19 5'
-    line(scrawl ? sketch : d, x, base, sx, sy, big ? 1.06 : 1, !big)
+    for (const [stroke, ox, oy] of accents) line(stroke, x + ox * sx, base + oy * sy, sx, sy, 0.87)
+    const shape = l === 'i' && (letter.accents?.length || letter.raw === 'ı') ? d.split(' M')[0] : d
+    line(
+      scrawl ? sketch : shape,
+      x,
+      base,
+      sx,
+      sy,
+      big ? 1.06 : 1,
+      !big && !accents.length && !/[’'-]/.test(l),
+    )
     x += sx * (scrawl ? 19 : advance) * (big && i < text.length - 1 ? gap : 1)
   }
   const end = o.ending === 'auto' ? terminal : o.ending

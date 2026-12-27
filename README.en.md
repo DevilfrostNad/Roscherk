@@ -7,21 +7,22 @@
 <h1 align="center">Roscherk</h1>
 <p align="center">
   <strong>Add handwritten signatures to PDFs, Word documents, Excel workbooks, and images</strong><br>
-  Runs offline on Windows and macOS · Russian-language interface
+  Windows and macOS · English and Russian · Offline editing
 </p>
 <p align="center">
-  <strong><a href="https://github.com/DevilfrostNad/Roscherk/releases/download/v1.0.0/Roscherk-Setup-x64.exe">Download for Windows x64 (.exe)</a></strong>
+  <strong><a href="https://github.com/DevilfrostNad/Roscherk/releases/latest/download/Roscherk-Setup-x64.exe">Download for Windows x64 (.exe)</a></strong>
   &nbsp; · &nbsp;
-  <strong><a href="https://github.com/DevilfrostNad/Roscherk/releases/download/v1.0.0/Roscherk-macOS.dmg">Download for macOS (.dmg)</a></strong>
+  <strong><a href="https://github.com/DevilfrostNad/Roscherk/releases/latest/download/Roscherk-macOS.dmg">Download for macOS (.dmg)</a></strong>
 </p>
 <p align="center">
-  <a href="https://github.com/DevilfrostNad/Roscherk/releases/tag/v1.0.0">Version 1.0.0</a> ·
+  <a href="https://github.com/DevilfrostNad/Roscherk/releases/tag/v1.1.0">Version 1.1.0</a> ·
   <a href="#installation">Installation</a> ·
+  <a href="docs/guide.en.md">User guide</a> ·
   <a href="#try-it-with-a-sample-pdf">Quick start</a> ·
-  <a href="https://github.com/DevilfrostNad/Roscherk/releases/download/v1.0.0/SHA256SUMS.txt">SHA-256 checksums</a>
+  <a href="https://github.com/DevilfrostNad/Roscherk/releases/latest/download/SHA256SUMS.txt">SHA-256 checksums</a>
 </p>
 
-![Roscherk showing twelve signature designs and controls for ink color, line weight, and slant](docs/images/create.png)
+![Roscherk showing twelve signature designs and controls for ink color, line weight, and slant](docs/images/create-en.png)
 
 Roscherk generates 12 signature designs from a name in Cyrillic or Latin script. You can also draw with a mouse or stylus, or import a photo and remove the background. Save your signature as a transparent PNG or place it anywhere on one or more pages.
 
@@ -31,37 +32,40 @@ Your documents stay on your computer. You can use the installed app without an i
 
 | Platform | How to install |
 | --- | --- |
-| [Windows x64](https://github.com/DevilfrostNad/Roscherk/releases/download/v1.0.0/Roscherk-Setup-x64.exe) | Run `Roscherk-Setup-x64.exe`, choose a destination folder, then open **Росчерк** from the Start menu. |
-| [macOS 13 or later](https://github.com/DevilfrostNad/Roscherk/releases/download/v1.0.0/Roscherk-macOS.dmg) | Open `Roscherk-macOS.dmg`, drag **Росчерк** to Applications, then eject the disk image. One download covers Apple Silicon and Intel Macs. |
+| [Windows x64](https://github.com/DevilfrostNad/Roscherk/releases/latest/download/Roscherk-Setup-x64.exe) | Run `Roscherk-Setup-x64.exe`, choose a destination folder, then open **Roscherk** from the Start menu. |
+| [macOS 13 or later](https://github.com/DevilfrostNad/Roscherk/releases/latest/download/Roscherk-macOS.dmg) | Open `Roscherk-macOS.dmg`, drag **Roscherk** to Applications, then eject the disk image. One download covers Apple Silicon and Intel Macs. |
 
 The Windows installer is unsigned. The macOS app is ad hoc signed and has not been notarized by Apple. Your system may show a warning or block the first launch.
 
 ## Try it with a sample PDF
 
-The interface is in Russian. The labels below match the buttons in the app.
+The app uses Russian on Russian-language systems and English elsewhere. Use the globe button in the header to change languages at any time.
 
-1. Open **Создание** (Create). Leave the example name in place and select the third design. For a fine blue line, try the first ink color and a line weight of 30–40%.
-2. Select **Сохранить в библиотеку** (Save to library). Download the [sample PDF](docs/example.pdf), then select **Открыть документ** (Open document) to open it.
+1. Open **Create**. Leave the example name in place and select the third design. For a fine blue line, try the first ink color and a line weight of 30–40%.
+2. Select **Save to library**. Download the [sample PDF](docs/example-en.pdf), then select **Open document** to open it.
 3. Drag the signature from the left panel onto the line at the bottom of the page. Drag the lower-right corner to resize it or the round handle above it to rotate it.
-4. Select **Экспорт** (Export), choose PDF, and save a copy under a new name.
+4. Select **Export**, choose PDF, and save a copy under a new name.
 
-![A signature positioned on the sample PDF with resize and rotation handles](docs/images/editor.png)
+![A signature positioned on the sample PDF with resize and rotation handles](docs/images/editor-en.png)
 
-<details>
-<summary><strong>How the ballpoint effect works</strong></summary>
+## Names and languages
 
-The [signature generator](studio/src/ink.js) traces letters and connecting strokes. The [ink renderer](studio/src/ballpoint.js) varies line width and ink density along each stroke. Intersections darken and the final strokes taper off. The right column shows the current rendering.
+For **Alex Morgan**, choose **First name first**. For **Morgan Alex**, choose **Last name first**. Names can include common Latin accents, apostrophes, and hyphens, as in *Zoë Müller* or *José García-López*. For other writing systems, use **Draw** or **Photo**.
 
-![Four signatures comparing the earlier and current ink rendering](docs/images/ballpoint.png)
+## Updates
 
-</details>
+**Coming from 1.0.0?** Install 1.1.0 manually once. Open **Roscherk** after installation. Version 1.0.0 did not include an updater.
+
+By default, the app checks GitHub Releases after startup and every six hours. It downloads newer stable builds in the background and verifies their size, SHA-256 digest, and Ed25519 signature. Save your documents and click **Update → Install and restart** when you are ready. If the Mac app is on a read-only volume, move it to Applications using the disk image.
+
+Use the globe menu to check manually or turn automatic downloads off. Document processing works offline.
 
 ## Working with multiple pages and files
 
-- **Find signature fields** with **Найти поля подписи**. Roscherk looks for PDF signature fields and the words “Signature” and “Подпись”. Place signatures manually on scans without a text layer.
-- **Reuse a layout** with **Создать шаблон**. Save the signature, typed name, and date together. Check the date each time you reuse a template.
-- **Repeat a signature** with **На все страницы** to place it on every page. **На все файлы** copies all marks to the corresponding pages of other open files.
-- **Export a batch** as a ZIP archive. Check each document before exporting.
+- **Find signature fields** looks for PDF fields and text labels including “Signature”, “Firma” and “Unterschrift”. Place signatures manually on scans without a text layer.
+- **Create template** saves the signature, printed name, date, and positions. Check the date each time you reuse a template.
+- **Apply to all pages** repeats the selected mark on each page. **Apply to all files** copies all marks to the corresponding pages of other open files.
+- **Export** can save multiple files as a ZIP archive. Check each document before exporting.
 
 ## Supported formats
 
@@ -98,4 +102,4 @@ Run these commands from the `studio` directory after installing dependencies.
 | `npm run package:win` | Windows x64 installer in `release/Roscherk-Setup-x64.exe` |
 | `npm run package:mac` | Universal disk image in `release/Roscherk-macOS.dmg`. Requires a Mac with Command Line Tools. |
 
-[Development notes in Russian](studio/README.md) · [Third-party notices](THIRD_PARTY_NOTICES.txt)
+[Release and update guide](docs/releases.md) · [Development notes in Russian](studio/README.md) · [Third-party notices](THIRD_PARTY_NOTICES.txt)
